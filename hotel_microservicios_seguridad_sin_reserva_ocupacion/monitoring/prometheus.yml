@@ -1,0 +1,23 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'api-gateway'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['ms-lib-api-gateway:8090']
+
+  - job_name: 'ms-hotel'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['ms-hotel:8081']
+
+  - job_name: 'ms-habitacion'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['ms-habitacion:8082']
+
+  - job_name: 'ms-categoria'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['ms-categoria:8083']

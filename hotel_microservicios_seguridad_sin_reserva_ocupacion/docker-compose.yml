@@ -1,0 +1,170 @@
+services:
+  mysql-platform:
+    image: mysql:8.4
+    container_name: mysql-platform-hotel
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: hotel_user
+      MYSQL_PASSWORD: hotel_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - hotel-net
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq-hotel
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - hotel-net
+
+  ms-lib-config-server:
+    build: ./ms-lib-config-server
+    container_name: ms-lib-config-server
+    environment:
+      SPRING_CLOUD_CONFIG_SERVER_NATIVE_SEARCH_LOCATIONS: file:/config-repo
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://ms-lib-registry-server:8761/eureka/
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./config-repo:/config-repo
+    depends_on:
+      - ms-lib-registry-server
+    networks:
+      - hotel-net
+
+  ms-lib-registry-server:
+    build: ./ms-lib-registry-server
+    container_name: ms-lib-registry-server
+    ports:
+      - "8761:8761"
+    networks:
+      - hotel-net
+
+  ms-hotel:
+    build: ./ms-hotel
+    container_name: ms-hotel
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://ms-lib-config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://ms-lib-registry-server:8761/eureka/
+      DB_HOST: mysql-platform
+      DB_PORT: 3306
+      DB_USER: hotel_user
+      DB_PASSWORD: hotel_pass
+      RABBIT_HOST: rabbitmq
+    ports:
+      - "8081:8081"
+    depends_on:
+      mysql-platform:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+      ms-lib-config-server:
+        condition: service_started
+    networks:
+      - hotel-net
+
+  ms-categoria:
+    build: ./ms-categoria
+    container_name: ms-categoria
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://ms-lib-config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://ms-lib-registry-server:8761/eureka/
+      DB_HOST: mysql-platform
+      DB_PORT: 3306
+      DB_USER: hotel_user
+      DB_PASSWORD: hotel_pass
+      RABBIT_HOST: rabbitmq
+    ports:
+      - "8083:8083"
+    depends_on:
+      mysql-platform:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+      ms-lib-config-server:
+        condition: service_started
+    networks:
+      - hotel-net
+
+  ms-habitacion:
+    build: ./ms-habitacion
+    container_name: ms-habitacion
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://ms-lib-config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://ms-lib-registry-server:8761/eureka/
+      DB_HOST: mysql-platform
+      DB_PORT: 3306
+      DB_USER: hotel_user
+      DB_PASSWORD: hotel_pass
+      RABBIT_HOST: rabbitmq
+    ports:
+      - "8082:8082"
+    depends_on:
+      mysql-platform:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+      ms-lib-config-server:
+        condition: service_started
+      ms-hotel:
+        condition: service_started
+      ms-categoria:
+        condition: service_started
+    networks:
+      - hotel-net
+
+  ms-lib-api-gateway:
+    build: ./ms-lib-api-gateway
+    container_name: ms-lib-api-gateway
+    environment:
+      SPRING_CONFIG_IMPORT: optional:configserver:http://ms-lib-config-server:8888
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://ms-lib-registry-server:8761/eureka/
+      APP_SECURITY_JWT_SECRET: 0123456789ABCDEF0123456789ABCDEF
+    ports:
+      - "8090:8090"
+    depends_on:
+      - ms-lib-config-server
+      - ms-hotel
+      - ms-categoria
+      - ms-habitacion
+    networks:
+      - hotel-net
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: prometheus-hotel
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - hotel-net
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: grafana-hotel
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    networks:
+      - hotel-net
+
+volumes:
+  mysql_data:
+
+networks:
+  hotel-net:
+    driver: bridge

@@ -1,0 +1,161 @@
+{
+  "info": {
+    "name": "Hotel Microservicios Seguridad - Sin Reserva y Ocupacion",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8090"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('token', json.accessToken);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Crear Hotel",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/hoteles",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigoHotel\": \"H001\",\n  \"descripcion\": \"Hotel Centro Lima\",\n  \"codCiudad\": \"LIM\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Listar Hoteles",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/hoteles"
+      }
+    },
+    {
+      "name": "Crear Categoria",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/categorias",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigoCategoria\": \"CAT01\",\n  \"descripcion\": \"Suite Ejecutiva\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Listar Categorias",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/categorias"
+      }
+    },
+    {
+      "name": "Crear Habitacion",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/habitaciones",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigoHabitacion\": \"HB001\",\n  \"codigoHotel\": \"H001\",\n  \"nroHabitacion\": \"301\",\n  \"codigoCategoria\": \"CAT01\",\n  \"capacidadMaxima\": 2\n}"
+        }
+      }
+    },
+    {
+      "name": "Listar Habitaciones",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/habitaciones"
+      }
+    },
+    {
+      "name": "Habitaciones por Hotel",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/habitaciones?codigoHotel=H001"
+      }
+    }
+  ]
+}

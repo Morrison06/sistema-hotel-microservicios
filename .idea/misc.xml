@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ExternalStorageConfigurationManager" enabled="true" />
+  <component name="KubernetesApiProvider"><![CDATA[{}]]></component>
+  <component name="MavenProjectsManager">
+    <option name="originalFiles">
+      <list>
+        <option value="$PROJECT_DIR$/hotel_microservicios_seguridad_sin_reserva_ocupacion/ms-hotel/pom.xml" />
+        <option value="$PROJECT_DIR$/hotel_microservicios_seguridad_sin_reserva_ocupacion/ms-categoria/pom.xml" />
+        <option value="$PROJECT_DIR$/hotel_microservicios_seguridad_sin_reserva_ocupacion/ms-habitacion/pom.xml" />
+        <option value="$PROJECT_DIR$/hotel_microservicios_seguridad_sin_reserva_ocupacion/ms-lib-api-gateway/pom.xml" />
+        <option value="$PROJECT_DIR$/hotel_microservicios_seguridad_sin_reserva_ocupacion/ms-lib-config-server/pom.xml" />
+        <option value="$PROJECT_DIR$/hotel_microservicios_seguridad_sin_reserva_ocupacion/ms-lib-registry-server/pom.xml" />
+      </list>
+    </option>
+  </component>
+  <component name="ProjectRootManager" version="2" languageLevel="JDK_21" default="true" project-jdk-name="21" project-jdk-type="JavaSDK">
+    <output url="file://$PROJECT_DIR$/out" />
+  </component>
+</project>

@@ -1,0 +1,50 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: ms-lib-api-gateway
+  config:
+    import: optional:configserver:http://localhost:8888
+  cloud:
+    gateway:
+      default-filters:
+        - AddRequestHeader=X-Internal-Gateway, ms-lib-api-gateway
+      routes:
+        - id: ms-hotel
+          uri: lb://ms-hotel
+          predicates:
+            - Path=/hoteles/**
+        - id: ms-habitacion
+          uri: lb://ms-habitacion
+          predicates:
+            - Path=/habitaciones/**
+        - id: ms-categoria
+          uri: lb://ms-categoria
+          predicates:
+            - Path=/categorias/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+app:
+  security:
+    jwt:
+      secret: ${APP_SECURITY_JWT_SECRET:0123456789ABCDEF0123456789ABCDEF}
+      issuer: hotel-platform
+      expiration-minutes: 240
+  rate-limit:
+    max-requests-per-minute: 60
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: always
